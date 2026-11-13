@@ -29,6 +29,8 @@ cmd_run() {
         echo "[ERROR] MCP server is not built: $BIN. Run 'task mcp:build' first." >&2
         exit 1
     fi
+    # Generic Host 以工作目錄為內容根目錄並監看設定檔；Client 從 Windows 掛載磁碟啟動時會卡在啟動階段
+    cd "$ROOT"
     exec "$BIN" --root "$ROOT" "$@"
 }
 
