@@ -88,7 +88,13 @@
 
 > `dev`（VS Code 編輯容器）預設在每次啟動與切換時都會保留，確保隨時可以 Attach。若不需要，可在指令前加上 `LAB_KEEP=`，例如 `LAB_KEEP= task lab:api`。
 
-### 4.4 範例
+### 4.4 重開機後的狀態
+
+- `dev` 與 `monitor` 群組使用 `restart: unless-stopped`。重開機或重啟 Docker 後，若重開前它們正在執行，就會自動啟動。
+- 其他群組使用 `restart: on-failure:3`。重開機或重啟 Docker 後不會自動啟動，需要時再以 `task lab:*` 或 MCP 的 `lab_up`、`lab_start_mode` 啟動。執行中異常結束（例如被 OOM Kill）時，最多自動重啟 3 次。
+- restart policy 記錄在容器上，修改後要重新建立容器才會生效。以 `task lab:*` 或 `lab_up` 啟動時，Compose 會偵測設定變更並重新建立容器；已停止且暫時不用的服務，可用 `docker compose create --force-recreate <service>` 只重新建立、不啟動。
+
+### 4.5 範例
 
 ```bash
 # 只啟動 .NET API 需要的服務

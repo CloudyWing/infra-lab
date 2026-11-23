@@ -8,7 +8,7 @@ services:
           cpus: '1.50'
           memory: ${ES_MEM_LIMIT:-1536M}
     memswap_limit: ${ES_MEM_LIMIT:-1536M}
-    restart: unless-stopped
+    restart: on-failure:3
     logging:
       driver: "json-file"
       options:
