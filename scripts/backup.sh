@@ -83,12 +83,14 @@ fi
 # ==============================================================================
 # 4. 資料卷備份 (Tarball)
 # ==============================================================================
+# Oracle 資料檔約數 GB，且資料庫執行中直接複製的檔案不具一致性，因此不納入 Tarball
 log_info "Creating volume tarball..."
 if docker run --rm -v "$SCRIPT_DIR:/workspace" -w /workspace alpine \
     tar -czf "$TARGET_DIR/volumes.tar.gz" \
     --exclude='*/compose.yml' --exclude='*.env' \
     --exclude='messaging/rabbitmq/volumes/config/rabbitmq.conf' \
     --exclude='messaging/mosquitto/volumes/config/passwd' \
+    --exclude='datastores/oracle/volumes' \
     datastores messaging services tools setup observability 2>/dev/null; then
     # 將容器 root 產生的檔案 ownership 還給目前使用者
     docker run --rm -v "$SCRIPT_DIR:/workspace" -w /workspace alpine \

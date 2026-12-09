@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")"/.. && pwd)"
 source "$SCRIPT_DIR/scripts/common.sh"
 
 # 常數設定
-DEFAULT_PASSWORD="Dev@InfraLab2026"
+# 只用英文字母與數字：Oracle 建庫不接受 @ 等符號，SQL Server 的複雜度要求由大小寫字母與數字滿足
+DEFAULT_PASSWORD="DevInfraLab2026"
 
 # 載入環境變數 (忽略初次執行時不存在 .env 的錯誤)
 load_env 2>/dev/null || true
@@ -107,6 +108,7 @@ secrets
 datastores/sqlserver/volumes/data
 datastores/sqlserver/volumes/log
 datastores/sqlserver/volumes/backup
+datastores/oracle/volumes
 datastores/elastic/volumes/elasticsearch/data
 datastores/redis/volumes/data
 datastores/redis/volumes/insight

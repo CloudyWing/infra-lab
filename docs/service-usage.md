@@ -37,6 +37,7 @@
 | 服務 | 連線資訊 | 驗證資訊 | 建議工具 |
 | --- | --- | --- | --- |
 | **SQL Server** | `localhost:1433` | User: `sa` / Password: `COMMON_PASSWORD` | SSMS |
+| **Oracle** | `localhost:1521/FREEPDB1` | User: `SYSTEM` / Password: 建庫時的 `COMMON_PASSWORD` | SQL Developer、DBeaver |
 | **Elasticsearch** | `http://localhost:9200` | User: `elastic` / Password: `COMMON_PASSWORD` | Kibana Dev Tools |
 | **Redis** | `localhost:6379` | Password: `COMMON_PASSWORD` | RedisInsight |
 | **Azurite** | `localhost:10000/10001/10002` | 使用 SDK 連線字串 | Azure Storage Explorer |
@@ -54,6 +55,25 @@
 - Password: `COMMON_PASSWORD`
 - 建議工具：**SSMS** (SQL Server Management Studio)。
 - Encrypt: 建議 `True`（本地測試可依客戶端設定調整）
+
+### Oracle
+
+- 啟動：`task lab:up G=oracle`。Oracle 不屬於任何組合，`task up` 啟動全部服務時才會一併啟動。
+- Host: `localhost`
+- Port: `1521`
+- CDB Service: `FREE`
+- PDB Service: `FREEPDB1`
+- 管理帳號：`SYS`、`SYSTEM`、`PDBADMIN`
+- 管理密碼：建庫當下的 `COMMON_PASSWORD`。
+- 應用程式連線字串：`localhost:1521/FREEPDB1`；同一 Docker 網路內的容器使用 `oracle:1521/FREEPDB1`。
+
+映像約 13.7 GB，首次建庫資料約 4 GB，啟用前請保留至少 20 GB 磁碟空間。Oracle Container Registry 通常可直接下載，下載時收到 HTTP 401 才需要登入 Registry 並在網站同意授權條款。
+
+資料目錄為 `datastores/oracle/volumes/oradata`，由 `init-permissions` 在每次啟動前建立並將擁有者設定為 `54321:54321`，不需手動 `chown`。第一次啟動會執行建庫，約需 3 分鐘才會變成 `healthy`；之後以既有資料目錄啟動為秒級。
+
+`COMMON_PASSWORD`、`ORACLE_CHARACTERSET`、`ORACLE_ENABLE_ARCHIVELOG` 與 `ORACLE_ENABLE_FORCE_LOGGING` 只在資料目錄為空、實際建庫時套用。資料庫建立後修改 `.env` 不會改變資料庫的密碼與設定。Oracle 建庫時的密碼只接受英文字母與數字。`COMMON_PASSWORD` 含 `@` 等符號時，建庫會停住，容器一直維持 `unhealthy`，處理方式見[疑難排解](troubleshooting.md)。
+
+> 更換 `ORACLE_TAG` 的大版本後，既有資料目錄不相容，需刪除 `oradata` 重新建庫。`task backup` 不備份 Oracle 資料目錄，需要保留資料時請以 Data Pump 等工具自行匯出。
 
 ### Redis / RedisInsight
 
@@ -129,6 +149,47 @@
 ```bash
 docker exec sql-server /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P "$(cat secrets/common_password.txt)" -C -Q "SELECT @@VERSION"
 docker exec sql-server /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P "$(cat secrets/common_password.txt)" -C -Q "SELECT name FROM sys.databases"
+```
+
+### Oracle：SQL*Plus 與執行 SQL 檔
+
+進入 Container 使用 SQL*Plus。
+
+```bash
+docker exec -it oracle sqlplus / as sysdba
+```
+
+以 `/ as sysdba` 登入後位於 CDB root（`CDB$ROOT`）。在這裡建立的使用者屬於 common user，名稱必須以 `C##` 開頭，否則會出現 `ORA-65096`。一般使用者與應用 Schema 請建在 `FREEPDB1`，登入後先切換 Container。
+
+```sql
+ALTER SESSION SET CONTAINER = FREEPDB1;
+SHOW CON_NAME
+```
+
+已在 `FREEPDB1` 建立的一般帳號，可直接連線到 PDB Service。
+
+```bash
+docker exec -it oracle sqlplus <user>/<password>@//localhost:1521/FREEPDB1
+```
+
+從 Host 執行既有的 `.sql` 檔。不加 `-t` 讓導向的 stdin 直接送進 SQL*Plus；`-l` 讓登入失敗時直接結束，不停在帳號密碼提示。`<login>` 可為 `/ as sysdba` 或 `<user>/<password>@//localhost:1521/FREEPDB1`。
+
+```bash
+docker exec -i oracle sqlplus -s -l <login> < script.sql
+```
+
+> 以 stdin 送入時，SQL*Plus 不知道腳本所在目錄，檔案內以 `@@` 引用的相對路徑會以 Container 內的工作目錄解析，找不到檔案時出現 `SP2-0310: unable to open file`。有引用其他檔案的腳本，請移除 `@@` 那一行與中途的 `EXIT`，在 Host 將各檔依執行順序串接後再送入。
+
+```bash
+cat main.sql sub.sql | docker exec -i oracle sqlplus -s -l <login>
+```
+
+歸零重建資料庫。這會清空 `oradata` 內的所有資料檔，下次啟動時由 `init-permissions` 重新建立目錄並建庫。
+
+```bash
+task down S=oracle
+sudo rm -rf datastores/oracle/volumes/oradata
+task lab:up G=oracle
 ```
 
 ### Redis：連線與檢查

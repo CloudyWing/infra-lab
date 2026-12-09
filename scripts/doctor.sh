@@ -290,6 +290,7 @@ check_file_exists_warn "messaging/mosquitto/volumes/config/entrypoint.sh" "Mosqu
 check_file_exists_warn "messaging/rabbitmq/volumes/config/rabbitmq.conf" "RabbitMQ generated config"
 
 check_dir_writable_or_service_owned "datastores/sqlserver/volumes" "10001" "0"
+check_dir_writable "datastores/oracle/volumes"
 check_dir_writable "messaging/mosquitto/volumes"
 check_dir_writable "messaging/rabbitmq/volumes"
 check_dir_writable "observability/seq/volumes"

@@ -1,0 +1,35 @@
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:${ORACLE_TAG:-23.26.2.0}
+    container_name: oracle
+    # 資料目錄內的 Listener 設定記錄建庫時的主機名稱，搬移既有資料時須維持不變
+    hostname: oracle
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: ${ORACLE_MEM_LIMIT:-3072M}
+    memswap_limit: ${ORACLE_MEM_LIMIT:-3072M}
+    depends_on:
+      init-permissions:
+        condition: service_completed_successfully
+    extends:
+      file: ../../policies/base.yml
+      service: default-policy
+    networks:
+      - shared_net
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${ORACLE_PORT:-1521}:1521"
+    volumes:
+      - ./volumes/oradata:/opt/oracle/oradata
+    # 以下四項只在資料目錄為空、實際建庫時套用；Healthcheck 沿用映像內建的 checkDBStatus.sh
+    environment:
+      ORACLE_PWD: ${COMMON_PASSWORD}
+      ORACLE_CHARACTERSET: ${ORACLE_CHARACTERSET:-AL32UTF8}
+      ENABLE_ARCHIVELOG: ${ORACLE_ENABLE_ARCHIVELOG:-false}
+      ENABLE_FORCE_LOGGING: ${ORACLE_ENABLE_FORCE_LOGGING:-false}
+
+networks:
+  shared_net:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME}_shared_net

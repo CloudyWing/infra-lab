@@ -22,7 +22,7 @@
 | `task clean` | **清理容器 (Clean Containers)** | 移除容器與網路，但**保留資料 Volume**。 |
 | `task clean-script-logs` | **清理腳本日誌 (Script Logs)** | 不帶參數刪除全部 `logs/script-*.log`；帶 `DAYS=n`（或 `D=n`）只刪除 n 天前日誌。 |
 | `task purge` | **⚠️ 徹底清除 (Purge Everything)** | 銷毀容器、網路及**所有資料**。 |
-| `task backup` | **資料備份 (Backup Data)** | 對 SQL Server、Redis 及 **Volumes** 進行快照備份。 |
+| `task backup` | **資料備份 (Backup Data)** | 對 SQL Server、Redis 及 **Volumes** 進行快照備份；Oracle 資料目錄不在備份範圍內。 |
 | `task compose-logs` | **查看容器串流日誌 (Compose Logs)** | 追蹤 `docker compose logs -f`，不加參數會顯示 Dozzle 連結。 |
 
 ## 3. 驗證與監控 (Validation & Monitoring)
@@ -61,6 +61,7 @@
 | 群組 | 服務 | Memory Limit |
 | --- | --- | ---: |
 | `sql` | SQL Server | 2048 MiB |
+| `oracle` | Oracle Database Free | 3072 MiB |
 | `cache` | Redis | 128 MiB |
 | `cache-ui` | RedisInsight、Redis Exporter | 288 MiB |
 | `mq` | RabbitMQ | 512 MiB |
@@ -84,7 +85,7 @@
 | `search` | `search` `search-ui` | 3584 MiB |
 | `cache` | `cache` `cache-ui` | 1440 MiB |
 | `monitor` | `logs` `monitor` | 2144 MiB |
-| 全部（`task up`） | 全部群組 | 9584 MiB |
+| 全部（`task up`） | 全部群組 | 12656 MiB |
 
 > `dev`（VS Code 編輯容器）預設在每次啟動與切換時都會保留，確保隨時可以 Attach。若不需要，可在指令前加上 `LAB_KEEP=`，例如 `LAB_KEEP= task lab:api`。
 

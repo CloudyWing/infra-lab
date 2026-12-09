@@ -14,7 +14,7 @@
 
 ### 1. Volume 出現 "Permission Denied"
 
-- **徵狀：** SQL Server、Mosquitto、RabbitMQ、Seq 等服務無法啟動或存取資料。
+- **徵狀：** SQL Server、Mosquitto、RabbitMQ、Seq 等服務無法啟動或存取資料。Oracle 則是維持 `Up` 但永遠不會變成 `healthy`，日誌出現 `Cannot create directory "/opt/oracle/oradata/FREE"` 與 `Database configuration failed`。
 - **原因：** Linux/WSL 上的 Docker Volume 需要對應服務 UID/GID；重建或跨機搬移後，`data/log` 目錄權限可能不一致。
 - **解決方案（標準流程）：**
   1. 執行 `docker compose run --rm init-permissions`（修復服務資料卷權限）。
@@ -83,6 +83,17 @@
   1. 執行 `task init`（由 `scripts/templates/` 重建 `volumes/config`）。
   2. 執行 `task restart S=mosquitto`。
   3. 重新檢查 `ps` 與 `compose-logs`。
+
+### 7. Oracle 首次建庫停在 unhealthy (Password Rejected)
+
+- **徵狀：** 資料目錄為空、首次啟動 Oracle 時，容器維持 `Up` 但永遠不會變成 `healthy`，日誌不斷重複 `Password cannot be null. Enter password:`。
+- **原因：** Oracle 映像的建庫程序不接受含 `! @ % ^ & * ( ) + = | ~ [ ] { } ; : ' " , < > / ?` 的密碼。密碼被拒絕後，程序改從標準輸入要求密碼，容器內沒有輸入，因此一直重複要求。
+- **解決方案：**
+  1. 執行 `task down S=oracle` 停止 Oracle。
+  2. 將 `.env` 的 `COMMON_PASSWORD` 改成只含英文字母與數字。已建立資料的其他服務仍使用舊密碼，改密碼前先確認影響範圍。
+  3. 刪除 `secrets/common_password.txt` 後執行 `task init`，依新密碼重新產生密碼檔。Redis、Elasticsearch、Mosquitto 讀取這個檔案，未同步時 `task doctor` 會回報密碼不一致。
+  4. 刪除 `datastores/oracle/volumes/oradata` 內的建庫殘留檔案。檔案屬於 UID 54321，需要 `sudo`。
+  5. 執行 `task lab:up G=oracle` 重新建庫。
 
 ---
 

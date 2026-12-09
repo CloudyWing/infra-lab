@@ -28,6 +28,7 @@
 | 服務 | Port | 說明 |
 | ---- | ---- | ---- |
 | **SQL Server** | 1433 | 主要關聯式資料庫 (Latest 2025)。 |
+| **Oracle** | 1521 | Oracle Database Free (23.26)。 |
 | **Elasticsearch** | 9200 | 搜尋與分析引擎 (v9.3)。 |
 | **Kibana** | 5601 | Elasticsearch 資料視覺化。 |
 | **Redis** | 6379 | 快取與訊息 broker (v8.6)。 |
@@ -64,7 +65,7 @@
 - **對外 Port**: 綁定 `.env` 的 `BIND_ADDR`，預設 `127.0.0.1`，只允許本機存取。
 - **資源限制**: 每個服務都有 CPU 與 Memory Limit，Memory 由 `.env` 的 `*_MEM_LIMIT` 設定，說明見 `docs/commands.md` 第 5 節。
 - **機密資訊 (Secrets)**: 透過檔案掛載 (`secrets/`) 與 `.env` 管理。
-- **User IDs**: 固定 UID (例如 MSSQL 使用 10001) 以確保權限一致性。
+- **User IDs**: 固定 UID (例如 MSSQL 使用 10001、Oracle 使用 54321) 以確保權限一致性。
 - **Init Permissions**: 使用 `setup/init-permissions` 容器自動修正跨平台權限問題。
 
 ### 權限責任分工 (Permission Responsibilities)
@@ -120,7 +121,7 @@ infra-lab/
 ├── backups/            # 備份檔案 (Git-ignored)
 ├── setup/              # [基礎] 初始化與權限設定 (Init Permissions)
 ├── observability/      # [監控] 可觀測性 (Seq, Uptime Kuma, Dozzle)
-├── datastores/         # [核心] 資料庫服務 (SQL, Redis, Elastic, Azurite)
+├── datastores/         # [核心] 資料庫服務 (SQL, Oracle, Redis, Elastic, Azurite)
 ├── messaging/          # [核心] 訊息佇列 (RabbitMQ, Mosquitto)
 ├── services/           # [應用] 應用服務 (Keycloak, SearXNG)
 └── tools/              # [工具] 開發工具 (Mailpit, VSCode, MCP Server)

@@ -16,6 +16,8 @@ include:
   # Datastores
   - path: datastores/sqlserver/compose.yml
     env_file: .env
+  - path: datastores/oracle/compose.yml
+    env_file: .env
   - path: datastores/elastic/compose.yml
     env_file: .env
   - path: datastores/redis/compose.yml

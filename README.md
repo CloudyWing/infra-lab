@@ -85,6 +85,7 @@ task ps
 | 服務 | 連接埠 | 類型 | 說明 |
 | --- | --- | --- | --- |
 | **SQL Server** | `1433` | RDBMS | 關聯式資料庫 |
+| **Oracle** | `1521` | RDBMS | Oracle Database Free，偶爾需要 Oracle 時使用 |
 | **Elasticsearch** | `9200` | NoSQL | 搜尋與分析引擎 |
 | **Mosquitto** | `1883` | MQTT | MQTT Broker |
 | **RabbitMQ** | `15672` | Queue | 訊息佇列 (管理介面) |

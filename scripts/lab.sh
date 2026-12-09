@@ -14,11 +14,12 @@ source "$SCRIPT_DIR/scripts/common.sh"
 # ------------------------------------------
 # 原子群組：每個群組都包含它在執行期需要的依賴
 # ------------------------------------------
-GROUP_NAMES="sql cache cache-ui mq mqtt search search-ui storage auth logs mail monitor websearch dev"
+GROUP_NAMES="sql oracle cache cache-ui mq mqtt search search-ui storage auth logs mail monitor websearch dev"
 
 group_services() {
     case "$1" in
         sql)       echo "sql-server" ;;
+        oracle)    echo "oracle" ;;
         cache)     echo "redis" ;;
         cache-ui)  echo "redisinsight redis-exporter" ;;
         mq)        echo "rabbitmq" ;;
@@ -39,6 +40,7 @@ group_services() {
 group_desc() {
     case "$1" in
         sql)       echo "SQL Server" ;;
+        oracle)    echo "Oracle Database Free" ;;
         cache)     echo "Redis" ;;
         cache-ui)  echo "RedisInsight + Redis Exporter (needs cache)" ;;
         mq)        echo "RabbitMQ (with Management UI)" ;;

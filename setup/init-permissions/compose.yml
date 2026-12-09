@@ -19,6 +19,7 @@ services:
       - DAC_OVERRIDE
     volumes:
       - ../../datastores/sqlserver/volumes:/target/sqlserver
+      - ../../datastores/oracle/volumes:/target/oracle
       - ../../messaging/mosquitto/volumes:/target/mosquitto
       - ../../messaging/rabbitmq/volumes:/target/rabbitmq
       - ../../observability/seq/volumes:/target/seq
@@ -27,6 +28,9 @@ services:
         echo 'Fixing SQL Server (10001:0)...' &&
         chown -R 10001:0 /target/sqlserver &&
         chmod -R u+rwX,g+rwX,o+rX /target/sqlserver &&
+        echo 'Fixing Oracle oradata (54321:54321)...' &&
+        mkdir -p /target/oracle/oradata &&
+        chown -R 54321:54321 /target/oracle/oradata &&
         echo 'Fixing Mosquitto data/log (1883:1883)...' &&
         chown -R 1883:1883 /target/mosquitto/data /target/mosquitto/log &&
         chmod -R u+rwX,g+rwX,o-rwx /target/mosquitto/data /target/mosquitto/log &&
