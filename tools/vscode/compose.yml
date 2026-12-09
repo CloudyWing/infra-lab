@@ -10,6 +10,8 @@ services:
     memswap_limit: ${VSCODE_MEM_LIMIT:-1024M}
     hostname: dev-box
     command: sleep infinity
+    # sleep 以 PID 1 執行時會忽略 SIGTERM；由 init 轉送訊號，停止時才能立即結束
+    init: true
     # 需以 root 編輯其他服務 UID 擁有的 Volume 檔案；只保留檔案權限相關的 Capability
     user: root
     cap_drop:
