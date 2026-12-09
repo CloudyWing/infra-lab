@@ -9,6 +9,11 @@ services:
           memory: ${DOZZLE_MEM_LIMIT:-64M}
     memswap_limit: ${DOZZLE_MEM_LIMIT:-64M}
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       dozzle-socket-proxy:
         condition: service_healthy
@@ -35,6 +40,11 @@ services:
           memory: ${DOCKER_SOCKET_PROXY_MEM_LIMIT:-32M}
     memswap_limit: ${DOCKER_SOCKET_PROXY_MEM_LIMIT:-32M}
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:

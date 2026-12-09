@@ -9,6 +9,11 @@ services:
           memory: ${UPTIME_KUMA_MEM_LIMIT:-256M}
     memswap_limit: ${UPTIME_KUMA_MEM_LIMIT:-256M}
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - uptime-kuma-data:/app/data
     ports:
