@@ -11,7 +11,7 @@ services:
     restart: unless-stopped
     depends_on:
       dozzle-socket-proxy:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${DOZZLE_PORT}:8080"
     security_opt:
@@ -44,6 +44,14 @@ services:
       POST: 0
       # 只在內部網路使用，不監聽 IPv6；主機停用 IPv6 時 HAProxy 才能啟動
       DISABLE_IPV6: 1
+    # HAProxy 開始接受連線後才放行 Dozzle，避免 Dozzle 啟動時連不到 Docker Engine 而退出
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2375/_ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
     networks:
       - docker_api
 
