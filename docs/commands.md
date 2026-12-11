@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | `task smoke` | **全流程冒煙測試 (Smoke Test)** | 一鍵執行 `init/up/ps/backup/down/doctor-fix/doctor`。 |
 | `task doctor` | **環境健檢 (Doctor)** | 檢查 `.env`、Docker、Compose include 路徑與核心目錄可寫入權限。 |
-| `task doctor-fix` | **健檢並修復 (Doctor Fix)** | 在健檢時自動修復核心目錄不可寫入權限，再次驗證結果。 |
+| `task doctor-fix` | **健檢並修復 (Doctor Fix)** | 在健檢時自動修復核心目錄不可寫入權限，再次驗證結果。只要嘗試修復過目錄（不論成功與否）就會重跑 `init-permissions`，把服務資料目錄的擁有者改回服務帳號。 |
 | `task ps` | **查看狀態 (Check Status)** | 顯示全部服務狀態；可指定 `SERVICE=name`（或 `S=name`）僅查看單一服務。 |
 | `task ps-all` | **查看全部容器 (All Containers)** | 包含已停止與一次性容器（`init-permissions`、`setup`）。 |
 | `task stats` | **資源使用量 (Resource Usage)** | 顯示本專案容器目前的 CPU 與記憶體用量。 |

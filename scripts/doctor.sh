@@ -10,6 +10,7 @@ load_env 2>/dev/null || true
 DO_FIX=0
 CURRENT_UID="$(id -u)"
 CURRENT_GID="$(id -g)"
+REPAIRED_DIRS=0
 
 for arg in "$@"; do
     case "$arg" in
@@ -51,8 +52,12 @@ repair_dir_writable() {
     local parent
     parent="$(dirname "$target")"
 
+    # 檢查只寫入 target 本身，因此只改 parent 與 target 自身，不遞迴，
+    # 避免改到服務的資料與設定（如 oradata、Mosquitto data 與 config/passwd）
+    # 修復後仍重跑 init-permissions，確保服務資料目錄維持服務 UID
+    REPAIRED_DIRS=1
     docker run --rm -v "$SCRIPT_DIR:/workspace" -w /workspace alpine sh -c \
-        "mkdir -p '$target' && chown -R $CURRENT_UID:$CURRENT_GID '$parent' '$target' && chmod u+rwx '$parent' '$target'" >/dev/null 2>&1
+        "mkdir -p '$target' && chown $CURRENT_UID:$CURRENT_GID '$parent' '$target' && chmod u+rwx '$parent' '$target' && rm -f '$target/.doctor_write_test'" >/dev/null 2>&1
 }
 
 check_file_exists() {
@@ -293,8 +298,16 @@ check_dir_writable_or_service_owned "datastores/sqlserver/volumes" "10001" "0"
 check_dir_writable "datastores/oracle/volumes"
 check_dir_writable "messaging/mosquitto/volumes"
 check_dir_writable "messaging/rabbitmq/volumes"
-check_dir_writable "observability/seq/volumes"
+check_dir_writable_or_service_owned "observability/seq/volumes" "1001" "1001"
 check_dir_writable "secrets"
+
+if [ "$DO_FIX" -eq 1 ] && [ "$REPAIRED_DIRS" -eq 1 ]; then
+    if docker compose run --rm init-permissions >/dev/null 2>&1; then
+        pass "Restored service data ownership after directory repair (init-permissions)"
+    else
+        fail "init-permissions failed after directory repair. Run: docker compose run --rm init-permissions"
+    fi
+fi
 
 check_runtime_permissions
 
