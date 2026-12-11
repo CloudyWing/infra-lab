@@ -32,10 +32,12 @@ services:
         mkdir -p /target/oracle/oradata &&
         chown -R 54321:54321 /target/oracle/oradata &&
         echo 'Fixing Mosquitto data/log (1883:1883)...' &&
+        mkdir -p /target/mosquitto/data /target/mosquitto/log &&
         chown -R 1883:1883 /target/mosquitto/data /target/mosquitto/log &&
         chmod -R u+rwX,g+rwX,o-rwx /target/mosquitto/data /target/mosquitto/log &&
         { chmod 700 /target/mosquitto/data/mosquitto.db 2>/dev/null || true; } &&
         echo 'Fixing RabbitMQ data/log (999:999)...' &&
+        mkdir -p /target/rabbitmq/data /target/rabbitmq/log &&
         chown -R 999:999 /target/rabbitmq/data /target/rabbitmq/log &&
         chmod -R u+rwX,g+rwX,o-rwx /target/rabbitmq/data /target/rabbitmq/log &&
         { chmod 600 /target/rabbitmq/data/.erlang.cookie 2>/dev/null || true; } &&
