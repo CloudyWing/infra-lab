@@ -29,7 +29,7 @@
 
 | 指令 | 功能 | 說明 |
 | --- | --- | --- |
-| `task smoke` | **全流程冒煙測試 (Smoke Test)** | 一鍵執行 `init/up/ps/backup/down/doctor-fix/doctor`。 |
+| `task smoke` | **全流程冒煙測試 (Smoke Test)** | 一鍵執行 `init/up/ps/backup/down/doctor-fix/doctor`。啟動後等有 healthcheck 的服務變成 healthy、其餘服務進入 running 才往下執行，全新環境含 Oracle 首次建庫時約需數分鐘。 |
 | `task doctor` | **環境健檢 (Doctor)** | 檢查 `.env`、Docker、Compose include 路徑與核心目錄可寫入權限。 |
 | `task doctor-fix` | **健檢並修復 (Doctor Fix)** | 在健檢時自動修復核心目錄不可寫入權限，再次驗證結果。只要嘗試修復過目錄（不論成功與否）就會重跑 `init-permissions`，把服務資料目錄的擁有者改回服務帳號。 |
 | `task ps` | **查看狀態 (Check Status)** | 顯示全部服務狀態；可指定 `SERVICE=name`（或 `S=name`）僅查看單一服務。 |

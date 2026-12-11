@@ -241,7 +241,8 @@ tasks:
     desc: Run end-to-end smoke test (init/up/ps/backup/down/doctor-fix/doctor)
     cmds:
       - task: init
-      - task: up
+      # 等有 healthcheck 的服務 healthy（其餘為 running）再往下，避免 down 中斷 Oracle 首次建庫而留下不完整的 oradata
+      - docker compose up -d --wait --wait-timeout 900
       - task: ps
       - task: backup
       - task: down
