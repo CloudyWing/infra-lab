@@ -10,6 +10,8 @@ services:
           cpus: '2.00'
           memory: ${ORACLE_MEM_LIMIT:-3072M}
     memswap_limit: ${ORACLE_MEM_LIMIT:-3072M}
+    # 預設 10 秒內關不完會被 SIGKILL 強制結束，延長以完成 SHUTDOWN IMMEDIATE
+    stop_grace_period: 120s
     depends_on:
       init-permissions:
         condition: service_completed_successfully

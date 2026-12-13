@@ -2,6 +2,9 @@ services:
   sql-server:
     image: mcr.microsoft.com/mssql/server:${MSSQL_TAG}
     container_name: sql-server
+    # 映像預設的 launch_sqlservr.sh 以 PID 1 背景啟動 sqlservr 且不轉送 SIGTERM，docker stop 只能等到 SIGKILL；
+    # 改由 sqlservr 直接當 PID 1 才能正常關閉。資料目錄權限由 init-permissions 處理，不需要映像的權限檢查
+    entrypoint: /opt/mssql/bin/sqlservr
     deploy:
       resources:
         limits:
@@ -12,6 +15,8 @@ services:
       init-permissions:
         condition: service_completed_successfully
     restart: "no"
+    # 預設 10 秒內關不完會被 SIGKILL 強制結束，延長以完成 checkpoint
+    stop_grace_period: 60s
     logging:
       driver: "json-file"
       options:

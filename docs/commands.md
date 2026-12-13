@@ -93,6 +93,7 @@
 
 - 全部服務都使用 `restart: "no"`。重開機、重啟 Docker 或執行 `wsl --shutdown` 後，服務一律不會自動啟動，需要時再以 `task lab:*` 或 MCP 的 `lab_up`、`lab_start_mode` 啟動。
 - 執行中異常結束（例如被 OOM Kill）時同樣不會自動重啟，以 `lab_status` 或 `task ps` 確認後重新啟動。
+- SQL Server 與 Oracle 設有 `stop_grace_period`（60 秒、120 秒），停止時等資料庫正常關閉，避免逾時被強制結束；`lab_stop`、`task lab:stop` 最長可能等到 2 分鐘。
 - 不使用 `on-failure` 的原因：`wsl --shutdown` 會讓執行中的容器非正常結束，Docker 回來後會把這些容器視為失敗而重新啟動，被 MCP 按需啟動過的服務因此每次重啟都會復活。
 - restart policy 記錄在容器上，修改後要重新建立容器才會生效。以 `task lab:*` 或 `lab_up` 啟動時，Compose 會偵測設定變更並重新建立容器；已停止且暫時不用的服務，可用 `docker compose create --force-recreate <service>` 只重新建立、不啟動。
 
