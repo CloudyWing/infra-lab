@@ -78,21 +78,22 @@
 
 ### 4.3 組合
 
-| 組合 | 群組 | 記憶體（含 `dev`） |
+| 組合 | 群組 | 記憶體 |
 | --- | --- | ---: |
-| `api` | `sql` `cache` `mq` `mail` | 3776 MiB |
-| `api-full` | `api` + `auth` `logs` | 5904 MiB |
-| `search` | `search` `search-ui` | 3584 MiB |
-| `cache` | `cache` `cache-ui` | 1440 MiB |
-| `monitor` | `logs` `monitor` | 2144 MiB |
+| `api` | `sql` `cache` `mq` `mail` | 2752 MiB |
+| `api-full` | `api` + `auth` `logs` | 4880 MiB |
+| `search` | `search` `search-ui` | 2560 MiB |
+| `cache` | `cache` `cache-ui` | 416 MiB |
+| `monitor` | `logs` `monitor` | 1120 MiB |
 | 全部（`task up`） | 全部群組 | 12656 MiB |
 
-> `dev`（VS Code 編輯容器）預設在每次啟動與切換時都會保留，確保隨時可以 Attach。若不需要，可在指令前加上 `LAB_KEEP=`，例如 `LAB_KEEP= task lab:api`。
+> 啟動與切換時預設不會一併啟動其他群組。需要每次都帶起某些群組時，以 `LAB_KEEP` 指定，例如 `LAB_KEEP=dev task lab:api` 會同時啟動 `dev`（VS Code 編輯容器），記憶體需求另加該群組的 Memory Limit。`switch` 會停止組合以外的服務，包含執行中的 `dev`；正在 Attach VS Code 編輯容器時，以 `LAB_KEEP=dev task lab:switch MODE=<mode>` 執行可避免斷線。
 
 ### 4.4 重開機後的狀態
 
-- `dev` 與 `monitor` 群組使用 `restart: unless-stopped`。重開機或重啟 Docker 後，若重開前它們正在執行，就會自動啟動。
-- 其他群組使用 `restart: on-failure:3`。重開機或重啟 Docker 後不會自動啟動，需要時再以 `task lab:*` 或 MCP 的 `lab_up`、`lab_start_mode` 啟動。執行中異常結束（例如被 OOM Kill）時，最多自動重啟 3 次。
+- 全部服務都使用 `restart: "no"`。重開機、重啟 Docker 或執行 `wsl --shutdown` 後，服務一律不會自動啟動，需要時再以 `task lab:*` 或 MCP 的 `lab_up`、`lab_start_mode` 啟動。
+- 執行中異常結束（例如被 OOM Kill）時同樣不會自動重啟，以 `lab_status` 或 `task ps` 確認後重新啟動。
+- 不使用 `on-failure` 的原因：`wsl --shutdown` 會讓執行中的容器非正常結束，Docker 回來後會把這些容器視為失敗而重新啟動，被 MCP 按需啟動過的服務因此每次重啟都會復活。
 - restart policy 記錄在容器上，修改後要重新建立容器才會生效。以 `task lab:*` 或 `lab_up` 啟動時，Compose 會偵測設定變更並重新建立容器；已停止且暫時不用的服務，可用 `docker compose create --force-recreate <service>` 只重新建立、不啟動。
 
 ### 4.5 範例

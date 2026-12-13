@@ -1,6 +1,6 @@
 services:
   default-policy:
-    restart: on-failure:3
+    restart: "no"
     logging:
       driver: "json-file"
       options:

@@ -73,8 +73,8 @@ mode_groups() {
     esac
 }
 
-# 每次啟動與切換時都會保留的群組；設為空字串可停用 (例如：LAB_KEEP= task lab:api)
-LAB_KEEP="${LAB_KEEP-dev}"
+# 每次啟動與切換時都會一併啟動的群組；預設不保留任何群組 (例如：LAB_KEEP=dev task lab:api)
+LAB_KEEP="${LAB_KEEP-}"
 
 # 只執行一次就結束的服務，不計入常駐記憶體
 ONE_SHOT_SERVICES="init-permissions setup"

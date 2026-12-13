@@ -22,7 +22,7 @@ services:
       - FOWNER
     security_opt:
       - no-new-privileges:true
-    restart: unless-stopped
+    restart: "no"
     networks:
       - shared_net
     volumes:

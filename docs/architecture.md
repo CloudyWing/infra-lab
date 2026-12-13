@@ -3,7 +3,7 @@
 ## 基礎設施元件 (Infrastructure Components)
 
 - **Docker Compose**: 根目錄 `compose.yml` 以 `include` 載入各分類目錄下的 `compose.yml`。
-- **共用政策**: 服務透過 `extends` 套用 `policies/base.yml` 的 `default-policy`（`restart: on-failure:3`、Log 大小上限、`no-new-privileges`、時區）。重開機或重啟 Docker 後，服務的啟動與重啟行為見 [按需啟停](commands.md#4-按需啟停-service-groups--modes)。
+- **共用政策**: 服務透過 `extends` 套用 `policies/base.yml` 的 `default-policy`（`restart: "no"`、Log 大小上限、`no-new-privileges`、時區）。重開機或重啟 Docker 後，服務的啟動與重啟行為見 [按需啟停](commands.md#4-按需啟停-service-groups--modes)。
 - **Taskfile**: 所有操作的入口；服務群組與組合定義在 `scripts/lab.sh`。
 
 ## 服務清單 (Service List)

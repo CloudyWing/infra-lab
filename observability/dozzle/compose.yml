@@ -8,7 +8,7 @@ services:
           cpus: '0.25'
           memory: ${DOZZLE_MEM_LIMIT:-64M}
     memswap_limit: ${DOZZLE_MEM_LIMIT:-64M}
-    restart: unless-stopped
+    restart: "no"
     logging:
       driver: "json-file"
       options:
@@ -39,7 +39,7 @@ services:
           cpus: '0.25'
           memory: ${DOCKER_SOCKET_PROXY_MEM_LIMIT:-32M}
     memswap_limit: ${DOCKER_SOCKET_PROXY_MEM_LIMIT:-32M}
-    restart: unless-stopped
+    restart: "no"
     logging:
       driver: "json-file"
       options:
